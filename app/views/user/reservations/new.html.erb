@@ -1,0 +1,151 @@
+<%# User - New reservation / booking form with dynamic availability check %>
+<div class="main-content">
+  <div class="page-header">
+    <div>
+      <h1>🍽️ Book a Table</h1>
+      <p>Select a restaurant, date, time, and available table.</p>
+    </div>
+    <%= link_to "← Back", user_dashboard_path, class: "btn btn-outline btn-sm" %>
+  </div>
+
+  <div class="card" style="max-width: 700px;">
+    <div class="card-body">
+      <%= form_with model: @reservation, url: user_reservations_path, id: "booking-form" do |f| %>
+        <% if @reservation.errors.any? %>
+          <div class="form-errors">
+            <h4><%= pluralize(@reservation.errors.count, "error") %> prevented booking:</h4>
+            <ul>
+              <% @reservation.errors.full_messages.each do |msg| %>
+                <li><%= msg %></li>
+              <% end %>
+            </ul>
+          </div>
+        <% end %>
+
+        <div class="form-group">
+          <%= f.label :customer_name, "Your Name" %>
+          <%= f.text_field :customer_name, class: "form-control", placeholder: "Enter your full name" %>
+        </div>
+
+        <div class="form-group">
+          <%= f.label :contact_info, "Contact Info (Phone/Email)" %>
+          <%= f.text_field :contact_info, class: "form-control", placeholder: "e.g., 9876543210 or email@example.com" %>
+        </div>
+
+        <div class="form-group">
+          <label for="restaurant_select">Restaurant</label>
+          <select id="restaurant_select" class="form-control" name="restaurant_id">
+            <option value="">-- Select Restaurant --</option>
+            <% @restaurants.each do |r| %>
+              <option value="<%= r.id %>"><%= r.name %> — <%= r.location %></option>
+            <% end %>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <%= f.label :date, "Reservation Date" %>
+          <%= f.date_field :date, class: "form-control", id: "reservation_date", min: Date.today %>
+        </div>
+
+        <div class="form-group">
+          <%= f.label :time_slot, "Time Slot" %>
+          <%= f.select :time_slot, Reservation::TIME_SLOTS.map { |s| [s, s] },
+                { prompt: "-- Select Time Slot --" }, class: "form-control", id: "reservation_time_slot" %>
+        </div>
+
+        <%# Available tables container - populated via JavaScript %>
+        <div id="available-tables-container">
+          <label style="font-weight: 600; margin-bottom: 8px; display: block;">Available Tables</label>
+          <div id="tables-list">
+            <p class="no-tables-msg">Select restaurant, date, and time slot to see available tables.</p>
+          </div>
+        </div>
+
+        <%# Hidden field for selected table %>
+        <%= f.hidden_field :table_id, id: "selected_table_id" %>
+
+        <div class="form-group" style="margin-top: 1.5rem;">
+          <%= f.submit "✅ Confirm Reservation", class: "btn btn-primary btn-lg btn-block", id: "submit-btn" %>
+        </div>
+      <% end %>
+    </div>
+  </div>
+</div>
+
+<script>
+  // Dynamic availability check for booking form
+  document.addEventListener("DOMContentLoaded", function() {
+    const restaurantSelect = document.getElementById("restaurant_select");
+    const dateField = document.getElementById("reservation_date");
+    const timeSlotField = document.getElementById("reservation_time_slot");
+    const tablesContainer = document.getElementById("available-tables-container");
+    const tablesList = document.getElementById("tables-list");
+    const selectedTableField = document.getElementById("selected_table_id");
+
+    function checkAvailability() {
+      const restaurantId = restaurantSelect.value;
+      const date = dateField.value;
+      const timeSlot = timeSlotField.value;
+
+      // Only fetch if all three fields are filled
+      if (!restaurantId || !date || !timeSlot) {
+        tablesContainer.classList.remove("show");
+        return;
+      }
+
+      // Show container
+      tablesContainer.classList.add("show");
+      tablesList.innerHTML = '<p style="color: #94a3b8;">Loading available tables...</p>';
+
+      // Fetch available tables via AJAX
+      const url = `/user/available_tables?restaurant_id=${restaurantId}&date=${date}&time_slot=${encodeURIComponent(timeSlot)}`;
+
+      fetch(url, {
+        headers: { "Accept": "application/json" }
+      })
+      .then(response => response.json())
+      .then(tables => {
+        if (tables.length === 0) {
+          tablesList.innerHTML = '<p class="no-tables-msg">😔 No tables available for this selection. Try a different date or time.</p>';
+          selectedTableField.value = "";
+          return;
+        }
+
+        let html = "";
+        tables.forEach(function(table) {
+          html += `
+            <label class="table-option" data-table-id="${table.id}" onclick="selectTable(this, ${table.id})">
+              <input type="radio" name="table_radio" value="${table.id}">
+              <div class="check-circle">✓</div>
+              <div>
+                <strong>Table #${table.table_number}</strong>
+                <span style="color: #64748b; font-size: 0.85rem;"> — ${table.capacity} seats</span>
+              </div>
+            </label>
+          `;
+        });
+        tablesList.innerHTML = html;
+        selectedTableField.value = "";
+      })
+      .catch(function() {
+        tablesList.innerHTML = '<p class="no-tables-msg">Error loading tables. Please try again.</p>';
+      });
+    }
+
+    // Listen for changes on all three fields
+    restaurantSelect.addEventListener("change", checkAvailability);
+    dateField.addEventListener("change", checkAvailability);
+    timeSlotField.addEventListener("change", checkAvailability);
+  });
+
+  // Select a table from the available options
+  function selectTable(element, tableId) {
+    // Remove selection from all
+    document.querySelectorAll(".table-option").forEach(function(el) {
+      el.classList.remove("selected");
+    });
+    // Select this one
+    element.classList.add("selected");
+    document.getElementById("selected_table_id").value = tableId;
+  }
+</script>

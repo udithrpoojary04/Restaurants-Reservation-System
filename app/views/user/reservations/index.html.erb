@@ -1,0 +1,60 @@
+<%# User - Reservation history (all bookings) %>
+<div class="main-content">
+  <div class="page-header">
+    <div>
+      <h1>📋 My Bookings</h1>
+      <p>View all your reservation history.</p>
+    </div>
+    <%= link_to "＋ Book a Table", new_user_reservation_path, class: "btn btn-primary" %>
+  </div>
+
+  <div class="card">
+    <div class="card-body">
+      <% if @reservations.any? %>
+        <div class="table-responsive">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Restaurant</th>
+                <th>Table</th>
+                <th>Customer</th>
+                <th>Contact</th>
+                <th>Date</th>
+                <th>Time Slot</th>
+                <th>Status</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              <% @reservations.each do |r| %>
+                <tr>
+                  <td><strong><%= r.table.restaurant.name %></strong><br><small style="color: #94a3b8;"><%= r.table.restaurant.location %></small></td>
+                  <td>#<%= r.table.table_number %> (<%= r.table.capacity %> seats)</td>
+                  <td><%= r.customer_name %></td>
+                  <td><%= r.contact_info %></td>
+                  <td><%= r.date.strftime("%b %d, %Y") %></td>
+                  <td><%= r.time_slot %></td>
+                  <td><span class="badge badge-<%= r.status %>"><%= r.status %></span></td>
+                  <td>
+                    <% if r.confirmed? && r.date >= Date.today %>
+                      <%= button_to "Cancel", cancel_user_reservation_path(r), method: :patch,
+                            class: "btn btn-danger btn-sm",
+                            data: { turbo_confirm: "Cancel this reservation?" } %>
+                    <% end %>
+                  </td>
+                </tr>
+              <% end %>
+            </tbody>
+          </table>
+        </div>
+      <% else %>
+        <div class="empty-state">
+          <div class="icon">📋</div>
+          <h3>No bookings yet</h3>
+          <p>Start by booking your first table!</p>
+          <%= link_to "＋ Book Now", new_user_reservation_path, class: "btn btn-primary" %>
+        </div>
+      <% end %>
+    </div>
+  </div>
+</div>

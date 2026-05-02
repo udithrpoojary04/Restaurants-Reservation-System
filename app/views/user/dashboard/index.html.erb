@@ -1,0 +1,77 @@
+<%# User Dashboard - Welcome with upcoming reservations %>
+<div class="main-content">
+  <div class="page-header">
+    <div>
+      <h1>👋 Welcome, <%= current_user.email.split('@').first.capitalize %>!</h1>
+      <p>Here's your reservation overview.</p>
+    </div>
+    <%= link_to "＋ Book a Table", new_user_reservation_path, class: "btn btn-primary" %>
+  </div>
+
+  <%# ======== STAT CARDS ======== %>
+  <div class="stats-grid">
+    <div class="stat-card">
+      <div class="stat-icon purple">📋</div>
+      <div class="stat-info">
+        <h3>Total Bookings</h3>
+        <div class="stat-number"><%= @total_bookings %></div>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon green">✅</div>
+      <div class="stat-info">
+        <h3>Active Bookings</h3>
+        <div class="stat-number"><%= @active_bookings %></div>
+      </div>
+    </div>
+  </div>
+
+  <%# ======== UPCOMING RESERVATIONS ======== %>
+  <div class="card">
+    <div class="card-header">
+      <h3>📅 Upcoming Reservations</h3>
+      <%= link_to "View All →", user_reservations_path, class: "btn btn-outline btn-sm" %>
+    </div>
+    <div class="card-body">
+      <% if @upcoming_reservations.any? %>
+        <div class="table-responsive">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Restaurant</th>
+                <th>Table</th>
+                <th>Date</th>
+                <th>Time</th>
+                <th>Customer</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              <% @upcoming_reservations.each do |r| %>
+                <tr>
+                  <td><strong><%= r.table.restaurant.name %></strong></td>
+                  <td>#<%= r.table.table_number %> (<%= r.table.capacity %> seats)</td>
+                  <td><%= r.date.strftime("%b %d, %Y") %></td>
+                  <td><%= r.time_slot %></td>
+                  <td><%= r.customer_name %></td>
+                  <td>
+                    <%= button_to "Cancel", cancel_user_reservation_path(r), method: :patch,
+                          class: "btn btn-danger btn-sm",
+                          data: { turbo_confirm: "Cancel this reservation?" } %>
+                  </td>
+                </tr>
+              <% end %>
+            </tbody>
+          </table>
+        </div>
+      <% else %>
+        <div class="empty-state">
+          <div class="icon">📅</div>
+          <h3>No upcoming reservations</h3>
+          <p>Book a table at your favorite restaurant!</p>
+          <%= link_to "＋ Book Now", new_user_reservation_path, class: "btn btn-primary" %>
+        </div>
+      <% end %>
+    </div>
+  </div>
+</div>

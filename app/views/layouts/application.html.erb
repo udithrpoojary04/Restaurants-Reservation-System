@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ReserveIt - Restaurant Reservation System</title>
+  <meta name="description" content="Book your favorite restaurant table easily with ReserveIt">
+  <%= csrf_meta_tags %>
+  <%= csp_meta_tag %>
+  <%= stylesheet_link_tag "application" %>
+  <%= javascript_importmap_tags %>
+</head>
+<body>
+  <%# ======== NAVBAR ======== %>
+  <nav class="navbar">
+    <a href="<%= root_path %>" class="navbar-brand">
+      <span class="icon">🍽️</span>
+      <span>ReserveIt</span>
+    </a>
+    <div class="navbar-links">
+      <% if user_signed_in? %>
+        <span class="navbar-user"><%= current_user.email %></span>
+        <span class="role-badge"><%= current_user.role %></span>
+        <% if current_user.admin? %>
+          <%= link_to "Dashboard", admin_dashboard_path %>
+          <%= link_to "Restaurants", admin_restaurants_path %>
+          <%= link_to "Reservations", admin_reservations_path %>
+        <% else %>
+          <%= link_to "Dashboard", user_dashboard_path %>
+          <%= link_to "Book Table", new_user_reservation_path %>
+          <%= link_to "My Bookings", user_reservations_path %>
+        <% end %>
+        <%= button_to "Sign Out", destroy_user_session_path, method: :delete, class: "btn-nav-outline" %>
+      <% else %>
+        <%= link_to "Sign In", new_user_session_path %>
+        <%= link_to "Sign Up", new_user_registration_path, class: "btn-nav-outline" %>
+      <% end %>
+    </div>
+  </nav>
+
+  <%# ======== FLASH MESSAGES ======== %>
+  <% if notice.present? || alert.present? %>
+    <div class="flash-container">
+      <% if notice.present? %>
+        <div class="flash flash-notice">✅ <%= notice %></div>
+      <% end %>
+      <% if alert.present? %>
+        <div class="flash flash-alert">⚠️ <%= alert %></div>
+      <% end %>
+    </div>
+  <% end %>
+
+  <%# ======== MAIN CONTENT ======== %>
+  <%= yield %>
+
+  <%# ======== FOOTER ======== %>
+  <footer class="footer">
+    <p>&copy; <%= Date.today.year %> ReserveIt — Restaurant Reservation System. Built with Ruby on Rails.</p>
+  </footer>
+</body>
+</html>

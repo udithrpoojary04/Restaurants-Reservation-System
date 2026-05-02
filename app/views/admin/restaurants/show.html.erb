@@ -1,0 +1,90 @@
+<%# Admin - Show single restaurant with its tables and blocked slots %>
+<div class="main-content">
+  <div class="page-header">
+    <div>
+      <h1><%= @restaurant.name %></h1>
+      <p>📍 <%= @restaurant.location %></p>
+    </div>
+    <div style="display: flex; gap: 8px;">
+      <%= link_to "Edit", edit_admin_restaurant_path(@restaurant), class: "btn btn-outline btn-sm" %>
+      <%= link_to "← Back", admin_restaurants_path, class: "btn btn-outline btn-sm" %>
+    </div>
+  </div>
+
+  <%# ======== TABLES ======== %>
+  <div class="card" style="margin-bottom: 1.5rem;">
+    <div class="card-header">
+      <h3>🪑 Tables (<%= @tables.count %>)</h3>
+      <%= link_to "＋ Add Table", new_admin_restaurant_table_path(@restaurant), class: "btn btn-success btn-sm" %>
+    </div>
+    <div class="card-body">
+      <% if @tables.any? %>
+        <% @tables.each do |table| %>
+          <div class="table-item">
+            <div class="table-info">
+              <div class="table-num"><%= table.table_number %></div>
+              <div class="table-details">
+                <h4>Table #<%= table.table_number %></h4>
+                <p>Capacity: <%= table.capacity %> seats</p>
+              </div>
+            </div>
+            <div class="actions">
+              <%= link_to "Edit", edit_admin_restaurant_table_path(@restaurant, table), class: "btn btn-outline btn-sm" %>
+              <%= button_to "Delete", admin_restaurant_table_path(@restaurant, table), method: :delete,
+                    class: "btn btn-danger btn-sm",
+                    data: { turbo_confirm: "Delete Table ##{table.table_number}?" } %>
+            </div>
+          </div>
+        <% end %>
+      <% else %>
+        <div class="empty-state">
+          <div class="icon">🪑</div>
+          <h3>No tables added yet</h3>
+          <%= link_to "＋ Add Table", new_admin_restaurant_table_path(@restaurant), class: "btn btn-success btn-sm" %>
+        </div>
+      <% end %>
+    </div>
+  </div>
+
+  <%# ======== BLOCK SLOT FORM ======== %>
+  <div class="card" style="margin-bottom: 1.5rem;">
+    <div class="card-header">
+      <h3>🔒 Block Time Slots</h3>
+    </div>
+    <div class="card-body">
+      <% if @tables.any? %>
+        <%= form_with model: BlockedSlot.new, url: admin_restaurant_blocked_slots_path(@restaurant), class: "form-inline" do |f| %>
+          <div class="form-group">
+            <%= f.label :table_id, "Table" %>
+            <%= f.collection_select :table_id, @tables, :id, ->(t) { "Table ##{t.table_number} (#{t.capacity} seats)" }, { prompt: "Select table" }, class: "form-control" %>
+          </div>
+          <div class="form-group">
+            <%= f.label :date %>
+            <%= f.date_field :date, class: "form-control", min: Date.today %>
+          </div>
+          <div class="form-group">
+            <%= f.label :time_slot, "Time Slot" %>
+            <%= f.select :time_slot, Reservation::TIME_SLOTS, { prompt: "Select slot" }, class: "form-control" %>
+          </div>
+          <%= f.submit "Block Slot", class: "btn btn-warning btn-sm" %>
+        <% end %>
+
+        <%# Show existing blocked slots %>
+        <% blocked = BlockedSlot.joins(:table).where(tables: { restaurant_id: @restaurant.id }).includes(:table).order(date: :asc) %>
+        <% if blocked.any? %>
+          <div class="blocked-list" style="margin-top: 1.5rem;">
+            <h4 style="font-size: 0.9rem; margin-bottom: 0.75rem; color: #475569;">Currently Blocked Slots</h4>
+            <% blocked.each do |bs| %>
+              <div class="blocked-item">
+                <span>🔒 Table #<%= bs.table.table_number %> — <%= bs.date.strftime("%b %d, %Y") %> — <%= bs.time_slot %></span>
+                <%= button_to "Unblock", admin_restaurant_blocked_slot_path(@restaurant, bs), method: :delete, class: "btn btn-outline btn-sm" %>
+              </div>
+            <% end %>
+          </div>
+        <% end %>
+      <% else %>
+        <p style="color: #94a3b8;">Add tables first before blocking slots.</p>
+      <% end %>
+    </div>
+  </div>
+</div>

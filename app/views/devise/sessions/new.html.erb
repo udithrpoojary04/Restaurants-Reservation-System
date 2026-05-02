@@ -1,0 +1,37 @@
+<%# Devise Sign In Page - Custom styled %>
+<div class="auth-container">
+  <div class="auth-card">
+    <h2>Welcome Back</h2>
+    <p class="subtitle">Sign in to your account</p>
+
+    <%= form_for(resource, as: resource_name, url: session_path(resource_name)) do |f| %>
+      <div class="form-group">
+        <%= f.label :email %>
+        <%= f.email_field :email, autofocus: true, autocomplete: "email", class: "form-control", placeholder: "Enter your email" %>
+      </div>
+
+      <div class="form-group">
+        <%= f.label :password %>
+        <%= f.password_field :password, autocomplete: "current-password", class: "form-control", placeholder: "Enter your password" %>
+      </div>
+
+      <% if devise_mapping.rememberable? %>
+        <div class="form-group">
+          <label style="display: flex; align-items: center; gap: 8px; font-weight: 400;">
+            <%= f.check_box :remember_me %>
+            Remember me
+          </label>
+        </div>
+      <% end %>
+
+      <div class="form-group">
+        <%= f.submit "Sign In", class: "btn btn-primary btn-block btn-lg" %>
+      </div>
+    <% end %>
+
+    <div class="auth-links">
+      Don't have an account? <%= link_to "Sign Up", new_user_registration_path %><br>
+      <%= link_to "Forgot your password?", new_user_password_path %>
+    </div>
+  </div>
+</div>

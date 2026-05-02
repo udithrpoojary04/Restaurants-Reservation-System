@@ -1,0 +1,12 @@
+<%# Admin - New restaurant form %>
+<div class="main-content">
+  <div class="page-header">
+    <h1>＋ Add New Restaurant</h1>
+    <%= link_to "← Back", admin_restaurants_path, class: "btn btn-outline btn-sm" %>
+  </div>
+  <div class="card" style="max-width: 600px;">
+    <div class="card-body">
+      <%= render "form", restaurant: @restaurant %>
+    </div>
+  </div>
+</div>

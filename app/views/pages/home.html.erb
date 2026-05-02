@@ -1,0 +1,15 @@
+<%# Landing page - shown to non-logged-in visitors %>
+<div class="hero">
+  <div class="hero-content">
+    <div class="hero-icon">🍽️</div>
+    <h1>Book Your Perfect Table</h1>
+    <p>
+      Discover amazing restaurants and reserve your table in seconds.
+      Simple, fast, and hassle-free dining reservations at your fingertips.
+    </p>
+    <div class="hero-buttons">
+      <%= link_to "Get Started →", new_user_registration_path, class: "btn-hero btn-hero-primary" %>
+      <%= link_to "Sign In", new_user_session_path, class: "btn-hero btn-hero-outline" %>
+    </div>
+  </div>
+</div>

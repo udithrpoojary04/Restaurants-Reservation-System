@@ -1,0 +1,27 @@
+<%# Shared form partial for Table (new/edit) %>
+<%= form_with model: [:admin, restaurant, table] do |f| %>
+  <% if table.errors.any? %>
+    <div class="form-errors">
+      <h4><%= pluralize(table.errors.count, "error") %>:</h4>
+      <ul>
+        <% table.errors.full_messages.each do |msg| %>
+          <li><%= msg %></li>
+        <% end %>
+      </ul>
+    </div>
+  <% end %>
+
+  <div class="form-group">
+    <%= f.label :table_number, "Table Number" %>
+    <%= f.number_field :table_number, class: "form-control", placeholder: "e.g., 1", min: 1 %>
+  </div>
+
+  <div class="form-group">
+    <%= f.label :capacity, "Seating Capacity" %>
+    <%= f.number_field :capacity, class: "form-control", placeholder: "e.g., 4", min: 1 %>
+  </div>
+
+  <div class="form-group">
+    <%= f.submit class: "btn btn-primary btn-lg" %>
+  </div>
+<% end %>

@@ -1,0 +1,94 @@
+<%# Admin Dashboard - Overview with stats and recent reservations %>
+<div class="main-content">
+  <div class="page-header">
+    <div>
+      <h1>👋 Admin Dashboard</h1>
+      <p>Welcome back! Here's your overview.</p>
+    </div>
+  </div>
+
+  <%# ======== STAT CARDS ======== %>
+  <div class="stats-grid">
+    <div class="stat-card">
+      <div class="stat-icon purple">🏪</div>
+      <div class="stat-info">
+        <h3>Restaurants</h3>
+        <div class="stat-number"><%= @total_restaurants %></div>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon blue">🪑</div>
+      <div class="stat-info">
+        <h3>Total Tables</h3>
+        <div class="stat-number"><%= @total_tables %></div>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon green">✅</div>
+      <div class="stat-info">
+        <h3>Confirmed</h3>
+        <div class="stat-number"><%= @confirmed_reservations %></div>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon red">❌</div>
+      <div class="stat-info">
+        <h3>Cancelled</h3>
+        <div class="stat-number"><%= @cancelled_reservations %></div>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon amber">📅</div>
+      <div class="stat-info">
+        <h3>Today's Bookings</h3>
+        <div class="stat-number"><%= @today_reservations %></div>
+      </div>
+    </div>
+  </div>
+
+  <%# ======== RECENT RESERVATIONS ======== %>
+  <div class="card">
+    <div class="card-header">
+      <h3>📋 Recent Reservations</h3>
+      <%= link_to "View All →", admin_reservations_path, class: "btn btn-outline btn-sm" %>
+    </div>
+    <div class="card-body">
+      <% if @recent_reservations.any? %>
+        <div class="table-responsive">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Customer</th>
+                <th>Restaurant</th>
+                <th>Table</th>
+                <th>Date</th>
+                <th>Time</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              <% @recent_reservations.each do |r| %>
+                <tr>
+                  <td><strong><%= r.customer_name %></strong></td>
+                  <td><%= r.table.restaurant.name %></td>
+                  <td>#<%= r.table.table_number %></td>
+                  <td><%= r.date.strftime("%b %d, %Y") %></td>
+                  <td><%= r.time_slot %></td>
+                  <td>
+                    <span class="badge badge-<%= r.status %>"><%= r.status %></span>
+                  </td>
+                </tr>
+              <% end %>
+            </tbody>
+          </table>
+        </div>
+      <% else %>
+        <div class="empty-state">
+          <div class="icon">📭</div>
+          <h3>No reservations yet</h3>
+          <p>Reservations will appear here once users start booking.</p>
+        </div>
+      <% end %>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,75 @@
+<%# Admin - View all reservations with filters %>
+<div class="main-content">
+  <div class="page-header">
+    <div>
+      <h1>📋 All Reservations</h1>
+      <p>View and filter all bookings across restaurants.</p>
+    </div>
+  </div>
+
+  <%# ======== FILTERS ======== %>
+  <div class="filter-bar">
+    <%= form_with url: admin_reservations_path, method: :get, local: true, class: "form-inline" do %>
+      <div class="form-group">
+        <label>Status</label>
+        <%= select_tag :status, options_for_select([["All", ""], ["Confirmed", "confirmed"], ["Cancelled", "cancelled"]], params[:status]), class: "form-control" %>
+      </div>
+      <div class="form-group">
+        <label>Restaurant</label>
+        <%= select_tag :restaurant_id, options_from_collection_for_select(@restaurants, :id, :name, params[:restaurant_id]), { prompt: "All Restaurants", class: "form-control" } %>
+      </div>
+      <div class="form-group">
+        <label>Date</label>
+        <%= date_field_tag :date, params[:date], class: "form-control" %>
+      </div>
+      <button type="submit" class="btn btn-primary btn-sm">🔍 Filter</button>
+      <%= link_to "Clear", admin_reservations_path, class: "btn btn-outline btn-sm" %>
+    <% end %>
+  </div>
+
+  <%# ======== RESERVATIONS TABLE ======== %>
+  <div class="card">
+    <div class="card-body">
+      <% if @reservations.any? %>
+        <div class="table-responsive">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Customer</th>
+                <th>Contact</th>
+                <th>Restaurant</th>
+                <th>Table</th>
+                <th>Date</th>
+                <th>Time Slot</th>
+                <th>Booked By</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              <% @reservations.each do |r| %>
+                <tr>
+                  <td>#<%= r.id %></td>
+                  <td><strong><%= r.customer_name %></strong></td>
+                  <td><%= r.contact_info %></td>
+                  <td><%= r.table.restaurant.name %></td>
+                  <td>#<%= r.table.table_number %> (<%= r.table.capacity %> seats)</td>
+                  <td><%= r.date.strftime("%b %d, %Y") %></td>
+                  <td><%= r.time_slot %></td>
+                  <td><%= r.user.email %></td>
+                  <td><span class="badge badge-<%= r.status %>"><%= r.status %></span></td>
+                </tr>
+              <% end %>
+            </tbody>
+          </table>
+        </div>
+      <% else %>
+        <div class="empty-state">
+          <div class="icon">📭</div>
+          <h3>No reservations found</h3>
+          <p>Try adjusting your filters.</p>
+        </div>
+      <% end %>
+    </div>
+  </div>
+</div>
